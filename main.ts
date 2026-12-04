@@ -3,7 +3,7 @@
 // /output/dossier.json with buildDossier from vendor/makefun-game.ts.
 // Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output.
 import { buildDossier } from './vendor/makefun-game.ts';
-import { cpSync, mkdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -25,5 +25,6 @@ writeFileSync(
     game_max_files: 993,
     game_max_bytes: 50331648,
   }),
-  { mode: 0o644 }, // world-readable regardless of the caller's umask
+  { mode: 0o644 }, // mode is still masked by umask; chmodSync below pins it
 );
+chmodSync(join(outDir, 'dossier.json'), 0o644); // world-readable, any umask
