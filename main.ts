@@ -25,4 +25,5 @@ writeFileSync(
     game_max_files: 993,
     game_max_bytes: 50331648,
   }),
+  { mode: 0o644 }, // world-readable regardless of the caller's umask
 );
