@@ -1,0 +1,110 @@
+/* KESTREL SURVEY — interface. Dark glass panels over the star chart. */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; overflow: hidden; background: #050914; }
+body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #dfe9f5; }
+#game-canvas { position: fixed; inset: 0; display: block; }
+
+#hud-top {
+  position: fixed; top: 0; left: 0; right: 0; height: 54px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 16px; gap: 12px;
+  background: linear-gradient(180deg, rgba(5,9,20,.92), rgba(5,9,20,.55) 80%, transparent);
+  z-index: 10; pointer-events: none;
+}
+.hud-title { font-size: 20px; font-weight: 800; letter-spacing: 3px; color: #fff; white-space: nowrap; }
+.hud-title span { color: #3fa9d8; }
+.hud-mid { display: flex; align-items: center; gap: 18px; }
+.hud-sol { font-size: 13px; font-weight: 700; letter-spacing: 1px; }
+.hud-sol .bar { width: 90px; margin-top: 3px; }
+.hud-stat { font-size: 12px; letter-spacing: 1px; color: #8fa3bd; white-space: nowrap; }
+.hud-stat b { color: #fff; font-size: 15px; margin-left: 4px; }
+.hud-stat.dim b { color: #c8d6e8; }
+.bar { height: 6px; background: #1a2740; border-radius: 3px; overflow: hidden; }
+.bar-fill { height: 100%; background: #3fa9d8; border-radius: 3px; transition: width .2s; }
+.bar-fill.sol { background: #ffd166; }
+.bar-fill.mid { background: #ffd166; }
+.bar-fill.low { background: #ff5a3c; }
+
+#nav-panel, #log-panel {
+  position: fixed; top: 62px; width: 252px; z-index: 10;
+  background: rgba(8, 14, 30, .78); border: 1px solid #22345a; border-radius: 10px;
+  padding: 12px 14px; backdrop-filter: blur(3px);
+}
+#nav-panel { left: 12px; }
+#log-panel { right: 12px; width: 300px; }
+#nav-panel h2, #log-panel h2 {
+  font-size: 11px; letter-spacing: 2.5px; color: #3fa9d8; margin-bottom: 8px;
+}
+#nav-body { font-size: 13px; line-height: 1.5; min-height: 86px; }
+.nav-empty { color: #8fa3bd; }
+.nav-name { font-size: 16px; font-weight: 800; letter-spacing: 1px; color: #fff; }
+.nav-line { color: #c8d6e8; margin-top: 3px; }
+.nav-line.dim { color: #8fa3bd; }
+.nav-line.good { color: #8fe388; font-weight: 700; }
+.controls { margin-top: 10px; border-top: 1px solid #22345a; padding-top: 10px; font-size: 12px; line-height: 1.75; color: #aebfd8; }
+.controls b { color: #fff; }
+.objective { margin-top: 10px; border-top: 1px solid #22345a; padding-top: 10px; font-size: 12px; line-height: 1.55; color: #ffd166; }
+.objective b { color: #fff; }
+
+#log-list { max-height: 380px; overflow-y: auto; font-size: 12.5px; line-height: 1.5; }
+.log-entry { padding: 7px 8px; margin-bottom: 6px; border-radius: 6px; background: rgba(255,255,255,.045); border-left: 3px solid #3fa9d8; }
+.log-entry.log-discovery { border-left-color: #8fe388; background: rgba(143,227,136,.09); }
+.log-entry.log-anomaly { border-left-color: #ffd166; background: rgba(255,209,102,.09); }
+.log-entry.log-warn { border-left-color: #ff5a3c; background: rgba(255,90,60,.09); }
+.log-sol { display: block; font-size: 10px; letter-spacing: 1px; color: #8fa3bd; margin-bottom: 2px; }
+
+#action-bar {
+  position: fixed; left: 50%; bottom: 12px; transform: translateX(-50%);
+  display: flex; flex-direction: column; align-items: center; gap: 6px; z-index: 10;
+}
+#action-bar button {
+  font: 700 14px "Segoe UI", system-ui, sans-serif; letter-spacing: 1px;
+  color: #04101e; background: #ffd166; border: none; border-radius: 8px;
+  padding: 10px 18px; margin: 0 5px; cursor: pointer;
+}
+#action-bar button:disabled { background: #2a3a56; color: #7d90ac; cursor: default; }
+#action-bar button:not(:disabled):hover { background: #ffe08a; }
+#hint-line { font-size: 12px; color: #aebfd8; text-shadow: 0 1px 3px #000; }
+
+#banner {
+  position: fixed; top: 96px; left: 50%; transform: translateX(-50%) scale(.96);
+  text-align: center; z-index: 11; opacity: 0; pointer-events: none;
+  transition: opacity .25s, transform .25s;
+  background: rgba(8, 14, 30, .85); border: 1px solid #3fa9d8; border-radius: 10px;
+  padding: 12px 26px; max-width: 640px;
+}
+#banner.show { opacity: 1; transform: translateX(-50%) scale(1); }
+#banner.anomaly { border-color: #ffd166; }
+#banner.discovery { border-color: #8fe388; }
+#banner-title { font-size: 17px; font-weight: 800; letter-spacing: 1.5px; color: #fff; }
+#banner-sub { font-size: 13px; color: #c8d6e8; margin-top: 3px; }
+
+.overlay {
+  position: fixed; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center;
+  background: rgba(4, 8, 18, .45);
+}
+.overlay.hidden { display: none; }
+.panel {
+  width: 560px; max-width: 92vw; text-align: center;
+  background: rgba(8, 14, 30, .92); border: 1px solid #2c4a72; border-radius: 14px;
+  padding: 34px 40px 28px; box-shadow: 0 20px 60px rgba(0,0,0,.6);
+}
+.panel.small { width: 380px; }
+.kicker { font-size: 11px; letter-spacing: 4px; color: #3fa9d8; font-weight: 700; }
+.panel h1 { font-size: 46px; line-height: 1.02; letter-spacing: 4px; color: #fff; margin: 10px 0 12px; }
+.panel.small h1 { font-size: 32px; }
+.tagline { font-size: 14.5px; line-height: 1.6; color: #c8d6e8; }
+.tagline b { color: #fff; }
+.title-facts { display: flex; justify-content: center; gap: 26px; margin: 18px 0 6px; font-size: 13px; color: #8fa3bd; }
+.title-facts b { display: block; font-size: 26px; color: #ffd166; }
+.seed-line { font-size: 11px; letter-spacing: 2px; color: #8fa3bd; margin: 10px 0 18px; }
+button.big {
+  font: 800 16px "Segoe UI", system-ui, sans-serif; letter-spacing: 2px;
+  color: #04101e; background: #ffd166; border: none; border-radius: 10px;
+  padding: 14px 34px; cursor: pointer; margin-top: 6px;
+}
+button.big:hover { background: #ffe08a; }
+.keys { font-size: 12px; color: #8fa3bd; margin-top: 14px; }
+.grade-row { display: flex; align-items: baseline; justify-content: center; gap: 12px; margin: 14px 0 4px; }
+#debrief-grade { font-size: 64px; font-weight: 900; color: #8fe388; line-height: 1; }
+.grade-label { font-size: 12px; letter-spacing: 3px; color: #8fa3bd; }

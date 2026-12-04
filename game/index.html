@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KESTREL SURVEY — a space exploration game</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="game-canvas"></canvas>
+
+<header id="hud-top">
+  <div class="hud-title">KESTREL <span>SURVEY</span></div>
+  <div class="hud-mid">
+    <div class="hud-sol"><span id="hud-sol">SOL 1/12</span><div class="bar"><div id="hud-solbar" class="bar-fill sol"></div></div></div>
+    <div class="hud-stat">DATA <b id="hud-data">0</b></div>
+    <div class="hud-stat">CREDITS <b id="hud-credits">60</b></div>
+    <div class="hud-stat">FUEL <b id="hud-fuel">100 / 100</b><div class="bar"><div id="hud-fuelbar" class="bar-fill"></div></div></div>
+    <div class="hud-stat dim">SPEED <b id="hud-speed">0 u/s</b></div>
+    <div class="hud-stat dim">WORLDS <b id="hud-worlds">0/8 worlds</b></div>
+  </div>
+</header>
+
+<aside id="nav-panel">
+  <h2>NAV TARGET</h2>
+  <div id="nav-body"><div class="nav-empty">Click a planet or station on the chart to plot a course.</div></div>
+  <h2>CONTROLS</h2>
+  <div class="controls">
+    <div><b>WASD / ←↑↓→</b> thrust (drift is real)</div>
+    <div><b>Click</b> a world to plot a course</div>
+    <div><b>SPACE</b> scan when in range</div>
+    <div><b>E</b> land &amp; survey a world</div>
+    <div><b>P</b> pause · <b>M</b> mute · <b>R</b> restart</div>
+  </div>
+  <div class="objective">OBJECTIVE — survey <b>8 worlds</b> before SOL 12 ends. Deeper rings pay more data. Watch your fuel.</div>
+</aside>
+
+<aside id="log-panel">
+  <h2>DISCOVERY LOG</h2>
+  <div id="log-list"></div>
+</aside>
+
+<div id="action-bar">
+  <button id="btn-scan" disabled>SCAN&nbsp;&nbsp;[SPACE]</button>
+  <button id="btn-land" disabled>LAND &amp; SURVEY&nbsp;&nbsp;[E]</button>
+  <div id="hint-line">WASD / arrows to thrust · click a world to plot a course · deeper rings pay more.</div>
+</div>
+
+<div id="banner" class="banner"><div id="banner-title"></div><div id="banner-sub"></div></div>
+
+<div id="title-screen" class="overlay">
+  <div class="panel">
+    <div class="kicker">DEEP SPACE SURVEY · SECTOR KESTREL</div>
+    <h1>KESTREL<br>SURVEY</h1>
+    <p class="tagline">Pilot the survey ship <b>Kestrel</b> across a seeded star chart. Scan anomalies, land on alien worlds, and log every discovery — before your fuel or your twelve sols run out.</p>
+    <div class="title-facts">
+      <div><b>12</b> worlds to chart</div>
+      <div><b>8</b> surveys to complete</div>
+      <div><b>12</b> sols on the clock</div>
+    </div>
+    <p id="title-seed" class="seed-line">STAR CHART SEED 7 · 12 WORLDS · 12 SOLS</p>
+    <button id="btn-start" class="big">BEGIN SURVEY</button>
+    <p class="keys">WASD thrust · Click to navigate · SPACE scan · E land &amp; survey</p>
+  </div>
+</div>
+
+<div id="debrief-screen" class="overlay hidden">
+  <div class="panel">
+    <div class="kicker">MISSION DEBRIEF</div>
+    <h1 id="debrief-title">SURVEY COMPLETE</h1>
+    <p id="debrief-sub" class="tagline"></p>
+    <div class="grade-row"><span id="debrief-grade">S</span><span class="grade-label">SURVEY GRADE</span></div>
+    <div class="title-facts">
+      <div>DATA <b id="debrief-data">0</b></div>
+      <div>WORLDS <b id="debrief-worlds">0 / 8</b></div>
+      <div>CREDITS <b id="debrief-credits">0</b></div>
+    </div>
+    <button id="btn-again" class="big">FLY AGAIN&nbsp;&nbsp;[R]</button>
+  </div>
+</div>
+
+<div id="pause-screen" class="overlay hidden">
+  <div class="panel small">
+    <h1>PAUSED</h1>
+    <p class="tagline">The Kestrel holds position. Press P to resume.</p>
+    <button id="btn-resume" class="big">RESUME&nbsp;&nbsp;[P]</button>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
