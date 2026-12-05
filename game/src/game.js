@@ -4,8 +4,10 @@ import { generateStarChart, STAR, WORLD_W, WORLD_H, anomalyInfo } from './starma
 import { createShip, stepShip, collideWorld, shipSpeed, FUEL_MAX } from './ship.js';
 import {
   scanTarget, landTarget, doScan, doLand, addLog, gradeFor,
-  SCAN_RANGE, SCAN_FUEL_COST, LAND_FUEL_COST, LAND_SECONDS, SURVEY_QUOTA, SOL_SECONDS, SOLS_TOTAL,
+  SCAN_FUEL_COST, LAND_FUEL_COST, LAND_SECONDS, SURVEY_QUOTA, SOL_SECONDS, SOLS_TOTAL,
 } from './survey.js';
+import { resolveEncounter } from './events.js';
+import { buyUpgrade, UPGRADES } from './station.js';
 import { renderGame } from './render.js';
 import { syncHud } from './hud.js';
 import { makeRng } from './rng.js';
@@ -30,8 +32,14 @@ export function createState(seed) {
     chart,
     ship: createShip(base.x + 90, base.y),
     cam: { x: 0, y: 0 },
-    mode: 'title', // title | playing | paused | landing | debrief
+    mode: 'title', // title | playing | paused | landing | debrief | event
     fuel: FUEL_MAX,
+    fuelMax: FUEL_MAX,
+    scanRange: 300, // grows with the Long-Range Scanner upgrade
+    dataBonus: 1, // grows with the Survey Drone upgrade
+    upgrades: [],
+    event: null, // open anomaly encounter, if any
+    objectives: { deepCharted: false, derelictFound: false },
     data: 0,
     credits: 60,
     discoveries: 0,
@@ -114,13 +122,13 @@ function updateDocking(state, dt) {
   state.docked = null;
   if (station && dist < station.r + DOCK_RANGE && speed < DOCK_SPEED && state.mode === 'playing') {
     state.docked = station;
-    if (state.fuel < FUEL_MAX) {
+    if (state.fuel < state.fuelMax) {
       if (station.kind === 'base') {
-        state.fuel = Math.min(FUEL_MAX, state.fuel + REFUEL_RATE * dt);
+        state.fuel = Math.min(state.fuelMax, state.fuel + REFUEL_RATE * dt);
       } else if (state.credits > 0) {
         const want = REFUEL_RATE * dt;
         const afford = Math.min(want, state.credits * 2);
-        state.fuel = Math.min(FUEL_MAX, state.fuel + afford);
+        state.fuel = Math.min(state.fuelMax, state.fuel + afford);
         state.credits = Math.max(0, state.credits - afford / 2);
       }
     }
@@ -263,16 +271,24 @@ function runSteps(state, ticks, inputFn) {
   }
 }
 
+// A scan in the demo may open an encounter choice; the driver picks the
+// first option so the scripted flight can continue.
+function resolveOpenEvent(state) {
+  if (state.event) resolveEncounter(state, 0);
+}
+
 // Fly to a body, scan it if unscanned, then land on it. Returns true on success.
 function demoVisit(state, body, maxTicks) {
   let ticks = 0;
   // approach + scan
   while (ticks < maxTicks) {
     const d = Math.hypot(state.ship.x - body.x, state.ship.y - body.y) - body.r;
-    if (d <= SCAN_RANGE && !body.scanned) {
+    if (d <= state.scanRange && !body.scanned) {
       update(state, { x: 0, y: 0 }, STEP);
       state.shotTicks += 1;
-      tryScan(state);
+      doScan(state, body); // scan this body, not whichever is nearest
+      sfx.playScan();
+      resolveOpenEvent(state);
       break;
     }
     update(state, autopilotInput(state, body.x, body.y, 60), STEP);
@@ -333,6 +349,41 @@ export function runShot(state, shot) {
   }
   state.mode = 'playing';
   if (state.log.length === 0) briefLog(state);
+  if (shot === 'cover') {
+    // the cover: a deep-ring scan, then thrust on toward the next world so
+    // the frame holds the ship (flame lit), the scanned world, the banner
+    // and a full log — the game at its busiest, not a title screen
+    const target = state.chart.planets.find((p) => p.name === 'SYLTAL') || state.chart.planets[10];
+    state.target = target;
+    target.targeted = true;
+    demoVisitScanOnly(state, target);
+    // a few ticks of thrust toward the scanned world: flame lit, banner and
+    // scan pulse fresh, the world up-right of the ship and clear of the banner
+    runSteps(state, 8, () => ({ x: 0.7, y: -0.7 }));
+    return;
+  }
+  if (shot === 'choice') {
+    // the encounter: fly out to a point off the derelict world's flank first,
+    // so the ship is under way (and clear of the station) when the scan lands,
+    // then scan it and freeze on the choice
+    const target = state.chart.planets.find((p) => p.anomaly === 'derelict') || state.chart.planets[4];
+    state.target = target;
+    target.targeted = true;
+    const wx = target.x - 260;
+    const wy = target.y + 60;
+    let ticks = 0;
+    while (ticks < 6000) {
+      const d = Math.hypot(state.ship.x - wx, state.ship.y - wy);
+      if (d < 40 && shipSpeed(state.ship) < 120) break;
+      update(state, autopilotInput(state, wx, wy, 40), STEP);
+      state.shotTicks += 1;
+      ticks += 1;
+      if (state.mode === 'debrief') break;
+    }
+    doScan(state, target);
+    sfx.playScan();
+    return;
+  }
   if (shot === 'play') {
     // pick a far, deep-ring world so the shot shows real flight, not a scan
     // fired from the launch pad
@@ -396,10 +447,11 @@ function demoVisitScanOnly(state, body) {
   let ticks = 0;
   while (ticks < 6000) {
     const d = Math.hypot(state.ship.x - body.x, state.ship.y - body.y) - body.r;
-    if (d <= SCAN_RANGE && !body.scanned) {
+    if (d <= state.scanRange && !body.scanned) {
       update(state, { x: 0, y: 0 }, STEP);
       state.shotTicks += 1;
-      tryScan(state);
+      doScan(state, body); // scan this body, not whichever is nearest
+      sfx.playScan();
       return;
     }
     update(state, autopilotInput(state, body.x, body.y, 60), STEP);
@@ -455,6 +507,15 @@ export function createGame(canvas, seed) {
   function onKeyDown(e) {
     const k = e.key.toLowerCase();
     if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
+    // an open encounter eats 1 / 2; a docked ship spends 1 / 2 / 3 on upgrades
+    if (state.mode === 'event' && (k === '1' || k === '2')) {
+      resolveEncounter(state, Number(k) - 1);
+      return;
+    }
+    if (state.mode === 'playing' && state.docked && ['1', '2', '3'].includes(k)) {
+      buyUpgrade(state, UPGRADES[Number(k) - 1].id);
+      return;
+    }
     if (k === ' ' && state.mode === 'playing') { tryScan(state); return; }
     if (k === 'e' && state.mode === 'playing') { tryLand(state); return; }
     if (k === 'enter' && (state.mode === 'title' || state.mode === 'debrief')) { startGame(state); return; }
@@ -527,6 +588,8 @@ export function createGame(canvas, seed) {
     state,
     start: () => startGame(state),
     runShot: (s) => { runShot(state, s); syncHud(state); },
+    resolveEvent: (i) => resolveEncounter(state, i),
+    buy: (id) => buyUpgrade(state, id),
     reset: (seed) => { resetState(state, seed || state.seed); state.viewW = canvas.width; state.viewH = canvas.height; briefLog(state); syncHud(state); },
   };
 }

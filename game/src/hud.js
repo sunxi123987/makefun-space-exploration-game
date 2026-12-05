@@ -1,7 +1,8 @@
 // DOM HUD: resource readouts, nav target, discovery log, banners and overlays.
 // The canvas draws the map; the HUD is DOM so text stays crisp in screenshots.
 import { PLANET_TYPES } from './starmap.js';
-import { SCAN_RANGE, SURVEY_QUOTA, scanTarget, landTarget } from './survey.js';
+import { SURVEY_QUOTA, scanTarget, landTarget } from './survey.js';
+import { UPGRADES } from './station.js';
 
 function el(id) {
   return document.getElementById(id);
@@ -22,8 +23,8 @@ export function syncHud(state) {
   el('hud-solbar').style.width = solPct + '%';
   el('hud-data').textContent = String(state.data);
   el('hud-credits').textContent = String(state.credits);
-  el('hud-fuel').textContent = `${Math.round(state.fuel)} / 100`;
-  el('hud-fuelbar').style.width = Math.round(state.fuel) + '%';
+  el('hud-fuel').textContent = `${Math.round(state.fuel)} / ${state.fuelMax}`;
+  el('hud-fuelbar').style.width = Math.round((state.fuel / state.fuelMax) * 100) + '%';
   el('hud-fuelbar').className = 'bar-fill' + (state.fuel < 25 ? ' low' : state.fuel < 50 ? ' mid' : '');
   el('hud-worlds').textContent = `${state.discoveries}/${SURVEY_QUOTA} worlds`;
   el('hud-speed').textContent = `${Math.round(Math.hypot(ship.vx, ship.vy))} u/s`;
@@ -47,12 +48,20 @@ export function syncHud(state) {
         html += `<div class="nav-line">Ore ${resourcePips(t.resources.ore)} · Ice ${resourcePips(t.resources.ice)} · Xeno ${resourcePips(t.resources.xeno)}</div>`;
         html += `<div class="nav-line">${t.note}</div>`;
       } else {
-        html += `<div class="nav-line dim">Unscanned — fly within ${SCAN_RANGE} u and press SPACE.</div>`;
+        html += `<div class="nav-line dim">Unscanned — fly within ${state.scanRange} u and press SPACE.</div>`;
       }
       if (t.surveyed) html += `<div class="nav-line good">✓ Surveyed · +${t.dataValue} DATA banked</div>`;
     }
     nav.innerHTML = html;
   }
+
+  // mission objectives checklist
+  const objs = [
+    { done: state.discoveries >= SURVEY_QUOTA, label: `Survey ${SURVEY_QUOTA} worlds (${state.discoveries}/${SURVEY_QUOTA})` },
+    { done: state.objectives.deepCharted, label: 'Chart a deep-ring world (Ring 3+)' },
+    { done: state.objectives.derelictFound, label: 'Answer a derelict encounter' },
+  ];
+  el('objectives-list').innerHTML = objs.map((o) => `<div class="objective-item${o.done ? ' done' : ''}">${o.done ? '✓' : '○'} ${o.label}</div>`).join('');
 
   // action buttons (planet-specific: stations never count as scan/land targets)
   const scanBody = state.mode === 'playing' ? scanTarget(state) : null;
@@ -90,6 +99,32 @@ export function syncHud(state) {
     el('banner-sub').textContent = state.banner.sub;
   } else {
     banner.className = 'banner';
+  }
+
+  // anomaly encounter dialog
+  const ev = state.event;
+  el('event-dialog').classList.toggle('hidden', !ev);
+  if (ev) {
+    el('event-title').textContent = ev.def.title;
+    el('event-text').textContent = `${ev.def.text} — on ${ev.body.name}.`;
+    ev.def.choices.forEach((c, i) => {
+      const btn = el(`evt-choice-${i}`);
+      btn.innerHTML = `<b>[${c.key}] ${c.label}</b><span>${c.hint}</span>`;
+    });
+  }
+
+  // station services panel, while docked
+  const stn = el('station-panel');
+  stn.classList.toggle('hidden', !state.docked);
+  if (state.docked) {
+    el('station-name').textContent = `${state.docked.name} · SERVICES`;
+    el('station-list').innerHTML = UPGRADES.map((u, i) => {
+      const owned = state.upgrades.includes(u.id);
+      const afford = state.credits >= u.cost;
+      return `<div class="station-item"><div><b>${u.name}</b><span>${u.desc}</span></div>` +
+        `<button data-upgrade="${u.id}" ${owned || !afford ? 'disabled' : ''}>` +
+        (owned ? 'INSTALLED ✓' : `${u.cost} CR [${i + 1}]`) + `</button></div>`;
+    }).join('');
   }
 
   // overlays

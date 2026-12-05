@@ -1,6 +1,6 @@
 // KESTREL SURVEY — boot: size the canvas, create the game, wire the buttons.
-// ?seed=N picks the star chart; ?shot=start|play|scan|end builds a frozen
-// deterministic scene for screenshots.
+// ?seed=N picks the star chart; ?shot=start|cover|choice|play|scan|end builds
+// a frozen deterministic scene for screenshots.
 import { createGame, tryScan, tryLand } from './game.js';
 
 const canvas = document.getElementById('game-canvas');
@@ -31,3 +31,9 @@ document.getElementById('btn-again').addEventListener('click', () => {
 document.getElementById('btn-resume').addEventListener('click', () => game.start());
 document.getElementById('btn-scan').addEventListener('click', () => tryScan(game.state));
 document.getElementById('btn-land').addEventListener('click', () => tryLand(game.state));
+document.getElementById('evt-choice-0').addEventListener('click', () => game.resolveEvent(0));
+document.getElementById('evt-choice-1').addEventListener('click', () => game.resolveEvent(1));
+document.getElementById('station-list').addEventListener('click', (e) => {
+  const btn = e.target.closest('button[data-upgrade]');
+  if (btn) game.buy(btn.dataset.upgrade);
+});

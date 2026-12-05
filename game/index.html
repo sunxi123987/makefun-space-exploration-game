@@ -33,6 +33,7 @@
     <div><b>P</b> pause · <b>M</b> mute · <b>R</b> restart</div>
   </div>
   <div class="objective">OBJECTIVE — survey <b>8 worlds</b> before SOL 12 ends. Deeper rings pay more data. Watch your fuel.</div>
+  <div id="objectives-list" class="objectives"></div>
 </aside>
 
 <aside id="log-panel">
@@ -47,6 +48,25 @@
 </div>
 
 <div id="banner" class="banner"><div id="banner-title"></div><div id="banner-sub"></div></div>
+
+<div id="event-dialog" class="overlay hidden">
+  <div class="panel">
+    <div class="kicker">ANOMALY ENCOUNTER</div>
+    <h1 id="event-title">DERELICT STATION</h1>
+    <p id="event-text" class="tagline"></p>
+    <div class="choice-row">
+      <button id="evt-choice-0" class="choice"></button>
+      <button id="evt-choice-1" class="choice"></button>
+    </div>
+    <p class="keys">Press 1 or 2 — or click a choice</p>
+  </div>
+</div>
+
+<div id="station-panel" class="station hidden">
+  <h2 id="station-name">STATION · SERVICES</h2>
+  <div id="station-list"></div>
+  <p class="keys">Press 1 / 2 / 3 to buy · docked refuel is automatic</p>
+</div>
 
 <div id="title-screen" class="overlay">
   <div class="panel">

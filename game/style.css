@@ -27,8 +27,8 @@ body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #df
 
 #nav-panel, #log-panel {
   position: fixed; top: 62px; width: 252px; z-index: 10;
-  background: rgba(8, 14, 30, .78); border: 1px solid #22345a; border-radius: 10px;
-  padding: 12px 14px; backdrop-filter: blur(3px);
+  background: #080e1e; border: 1px solid #22345a; border-radius: 10px;
+  padding: 12px 14px;
 }
 #nav-panel { left: 12px; }
 #log-panel { right: 12px; width: 300px; }
@@ -45,6 +45,8 @@ body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #df
 .controls b { color: #fff; }
 .objective { margin-top: 10px; border-top: 1px solid #22345a; padding-top: 10px; font-size: 12px; line-height: 1.55; color: #ffd166; }
 .objective b { color: #fff; }
+.objectives { margin-top: 8px; font-size: 12px; line-height: 1.8; color: #aebfd8; }
+.objective-item.done { color: #8fe388; font-weight: 700; }
 
 #log-list { max-height: 380px; overflow-y: auto; font-size: 12.5px; line-height: 1.5; }
 .log-entry { padding: 7px 8px; margin-bottom: 6px; border-radius: 6px; background: rgba(255,255,255,.045); border-left: 3px solid #3fa9d8; }
@@ -105,6 +107,33 @@ button.big {
 }
 button.big:hover { background: #ffe08a; }
 .keys { font-size: 12px; color: #8fa3bd; margin-top: 14px; }
+.choice-row { display: flex; gap: 14px; justify-content: center; margin: 20px 0 4px; }
+button.choice {
+  width: 220px; text-align: left; cursor: pointer;
+  background: rgba(63, 169, 216, .12); color: #dfe9f5;
+  border: 1px solid #3fa9d8; border-radius: 10px; padding: 14px 16px;
+  font-family: "Segoe UI", system-ui, sans-serif;
+}
+button.choice:hover { background: rgba(63, 169, 216, .28); border-color: #ffd166; }
+button.choice b { display: block; font-size: 15px; color: #fff; margin-bottom: 5px; }
+button.choice span { font-size: 12.5px; color: #ffd166; }
+#station-panel {
+  position: fixed; right: 12px; top: 470px; width: 300px; z-index: 12;
+  background: rgba(8, 14, 30, .93); border: 1px solid #ffd166; border-radius: 10px;
+  padding: 12px 14px;
+}
+#station-panel.hidden { display: none; }
+#station-panel h2 { font-size: 11px; letter-spacing: 2.5px; color: #ffd166; margin-bottom: 8px; }
+.station-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 7px 0; border-top: 1px solid #22345a; font-size: 12.5px; }
+.station-item:first-child { border-top: none; }
+.station-item b { display: block; color: #fff; font-size: 13px; }
+.station-item span { color: #8fa3bd; }
+.station-item button {
+  font: 700 12px "Segoe UI", system-ui, sans-serif; color: #04101e;
+  background: #ffd166; border: none; border-radius: 6px; padding: 7px 10px; cursor: pointer; white-space: nowrap;
+}
+.station-item button:disabled { background: #2a3a56; color: #7d90ac; cursor: default; }
+#station-panel .keys { margin-top: 8px; }
 .grade-row { display: flex; align-items: baseline; justify-content: center; gap: 12px; margin: 14px 0 4px; }
 #debrief-grade { font-size: 64px; font-weight: 900; color: #8fe388; line-height: 1; }
 .grade-label { font-size: 12px; letter-spacing: 3px; color: #8fa3bd; }

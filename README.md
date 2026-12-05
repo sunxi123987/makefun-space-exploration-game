@@ -13,6 +13,8 @@ Built for the [make.fun best space exploration game bounty](https://make.fun/bou
 - **WASD / arrow keys** — thrust. Drift is real: the ship keeps its momentum, so plan your burns.
 - **Click a planet or station** — plot a course. The chart shows distance and an estimated fuel cost.
 - **SPACE** — scan a world within 300 u. Scans reveal resources and anomalies, and anomalies change your next move: a fuel cache refuels you on landing, a derelict pays salvage, a rich vein doubles survey data, an ion storm burns extra fuel.
+- **1 / 2** — answer an anomaly encounter. A scan that finds something strange opens a choice: salvage the derelict or board it, ride the ion storm or steer clear, tap the fuel cache or sell its coordinates, mine the rich vein or take samples. Every choice pays out differently — and settles that anomaly for good.
+- **Dock at a station** — Meridian Station refuels for free and sells ship upgrades: Extended Tanks (+25 max fuel), Long-Range Scanner (+150 u scan range), Survey Drone (+25% survey data). Depots charge 1 credit per 2 fuel.
 - **E** — land and survey a world when close. Surveying 8 worlds completes the mission.
 - **P** pause · **M** mute · **R** restart.
 
@@ -34,6 +36,8 @@ Static files only — `game/` plays offline in a desktop browser with no network
 - `game/src/starmap.js` — star chart generation: planets, stations, names, resources, anomalies
 - `game/src/ship.js` — ship physics: thrust, drift, fuel burn
 - `game/src/survey.js` — scanning, landing, discoveries, mission log
+- `game/src/events.js` — anomaly encounters: the choice a strange scan opens
+- `game/src/station.js` — station services: ship upgrades bought with credits
 - `game/src/render.js` — canvas rendering: star chart, ship, scan pulses, minimap
 - `game/src/hud.js` — DOM HUD: resources, nav target, discovery log, banners
 - `game/src/audio.js` — synthesized WebAudio sound effects, no audio files

@@ -95,8 +95,24 @@ export function generateStarChart(seed) {
   ];
 
   const stars = [];
-  for (let i = 0; i < 420; i++) {
+  for (let i = 0; i < 700; i++) {
     stars.push({ x: rng.range(0, WORLD_W), y: rng.range(0, WORLD_H), r: rng.range(0.5, 1.9), layer: rng.int(0, 2), tw: rng.range(0, Math.PI * 2) });
+  }
+  // a few bright stars with cross flares, for depth in the field
+  for (let i = 0; i < 14; i++) {
+    stars.push({ x: rng.range(0, WORLD_W), y: rng.range(0, WORLD_H), r: rng.range(2.2, 3.1), layer: 2, tw: rng.range(0, Math.PI * 2), flare: true });
+  }
+  // asteroid belt: a rubble band out in the deep rings, for texture and cover
+  const asteroids = [];
+  for (let i = 0; i < 110; i++) {
+    const a = rng.range(0, Math.PI * 2);
+    const rad = rng.range(1120, 1520);
+    asteroids.push({
+      x: STAR.x + Math.cos(a) * rad,
+      y: STAR.y + Math.sin(a) * rad * 0.82,
+      r: rng.range(1.5, 4.5),
+      shade: rng.pick(['#6a7280', '#8a8578', '#556070']),
+    });
   }
   const nebulae = [];
   const nebColors = ['58,110,180', '120,70,170', '40,140,130', '170,90,60'];
@@ -104,7 +120,7 @@ export function generateStarChart(seed) {
     nebulae.push({ x: rng.range(200, WORLD_W - 200), y: rng.range(200, WORLD_H - 200), r: rng.range(320, 560), color: nebColors[i % nebColors.length] });
   }
 
-  return { seed, planets, stations, stars, nebulae };
+  return { seed, planets, stations, stars, nebulae, asteroids };
 }
 
 export function anomalyInfo(key) {
