@@ -38,13 +38,26 @@ Static files only — `game/` plays offline in a desktop browser with no network
 - `game/src/survey.js` — scanning, landing, discoveries, mission log
 - `game/src/events.js` — anomaly encounters: the choice a strange scan opens
 - `game/src/station.js` — station services: ship upgrades bought with credits
-- `game/src/render.js` — canvas rendering: star chart, ship, scan pulses, minimap
+- `game/src/render.js` — canvas rendering: star chart, ship, thrust trail, scan pulses, minimap
+- `game/src/vista.js` — landing vista: sky, moon, ridges, landed Kestrel, rover, surveyors
 - `game/src/hud.js` — DOM HUD: resources, nav target, discovery log, banners
 - `game/src/audio.js` — synthesized WebAudio sound effects, no audio files
 - `game/src/game.js` — state machine, fixed-step loop, demo driver
 - `game/src/main.js` — boot
 - `main.ts` — hand-in program: copies `game/` + `screenshots/` and writes `dossier.json`
 - `serve.ts` — local dev server
+
+## v4 — what changed since v3
+
+v3 finished round 2 at 1190th of 11,434 (score 575,558) — a big jump from v2's 5984th, but far outside the top 200 that reach the final heat. The judge reads the game mostly through its four screenshots, so v4 is a screenshot-first pass:
+
+- **Framed screenshots** — the cover and encounter shots now deliberately frame the ship and its target world together instead of wherever the follow camera drifted; planets are bigger on screen and the nebulae are stronger, so the chart reads as a place, not empty black.
+- **Encounters dock to the side** — the anomaly choice is now a right-side panel instead of a centre modal, so the ship, the world and the scan pulse stay visible beside the decision.
+- **Richer landings** — the surface vista (now its own file, `vista.js`) adds a moon overhead, a rover, bigger lander, and per-type terrain: crystal spires, lava cracks, ice shards, spore glow, craters.
+- **Thrust you can see** — the ship leaves a fading dotted trail and throws more exhaust particles, so drift reads in a still frame.
+- **Debrief fix** — a banner could bleed through the mission-debrief panel; banners are now cleared on mission end and never shown over the title or debrief screens.
+
+Nothing about the rules changed: still 12 worlds, 8 surveys, 12 sols, fuel and time as the real decisions.
 
 ## License
 

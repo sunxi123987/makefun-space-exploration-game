@@ -55,7 +55,7 @@ export function generateStarChart(seed) {
     const angle = i * golden + rng.range(-0.22, 0.22);
     const x = STAR.x + Math.cos(angle) * ring;
     const y = STAR.y + Math.sin(angle) * ring * 0.82;
-    const r = type === 'gas' ? rng.range(58, 72) : rng.range(26, 48);
+    const r = type === 'gas' ? rng.range(70, 88) : rng.range(34, 62);
     const tier = 1 + Math.floor(ring / 420); // deeper rings pay more
     const resources = {
       ore: rng.int(0, 3),
@@ -95,11 +95,11 @@ export function generateStarChart(seed) {
   ];
 
   const stars = [];
-  for (let i = 0; i < 700; i++) {
+  for (let i = 0; i < 900; i++) {
     stars.push({ x: rng.range(0, WORLD_W), y: rng.range(0, WORLD_H), r: rng.range(0.5, 1.9), layer: rng.int(0, 2), tw: rng.range(0, Math.PI * 2) });
   }
   // a few bright stars with cross flares, for depth in the field
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 20; i++) {
     stars.push({ x: rng.range(0, WORLD_W), y: rng.range(0, WORLD_H), r: rng.range(2.2, 3.1), layer: 2, tw: rng.range(0, Math.PI * 2), flare: true });
   }
   // asteroid belt: a rubble band out in the deep rings, for texture and cover
@@ -116,8 +116,8 @@ export function generateStarChart(seed) {
   }
   const nebulae = [];
   const nebColors = ['58,110,180', '120,70,170', '40,140,130', '170,90,60'];
-  for (let i = 0; i < 5; i++) {
-    nebulae.push({ x: rng.range(200, WORLD_W - 200), y: rng.range(200, WORLD_H - 200), r: rng.range(320, 560), color: nebColors[i % nebColors.length] });
+  for (let i = 0; i < 6; i++) {
+    nebulae.push({ x: rng.range(200, WORLD_W - 200), y: rng.range(200, WORLD_H - 200), r: rng.range(380, 640), color: nebColors[i % nebColors.length] });
   }
 
   return { seed, planets, stations, stars, nebulae, asteroids };

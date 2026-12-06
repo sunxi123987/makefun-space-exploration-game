@@ -86,6 +86,24 @@ body { font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: #df
   background: rgba(4, 8, 18, .45);
 }
 .overlay.hidden { display: none; }
+/* Anomaly encounters dock to the right side instead of covering the chart:
+   the ship, the world and the scan pulse stay visible beside the choice. */
+.side-panel {
+  position: fixed; right: 12px; top: 62px; width: 340px; z-index: 15;
+  background: #080e1e; border: 1px solid #ffd166; border-radius: 12px;
+  padding: 18px 18px 14px; box-shadow: 0 20px 60px rgba(0,0,0,.6);
+}
+.side-panel.hidden { display: none; }
+.side-panel .panel.side {
+  width: auto; max-width: none; text-align: left;
+  background: none; border: none; border-radius: 0;
+  padding: 0; box-shadow: none;
+}
+.side-panel .panel.side h1 { font-size: 26px; letter-spacing: 2px; margin: 8px 0 10px; }
+.side-panel .tagline { font-size: 13.5px; }
+.side-panel .choice-row { flex-direction: column; gap: 10px; margin: 16px 0 4px; }
+.side-panel button.choice { width: 100%; }
+.side-panel .keys { text-align: center; }
 .panel {
   width: 560px; max-width: 92vw; text-align: center;
   background: rgba(8, 14, 30, .92); border: 1px solid #2c4a72; border-radius: 14px;

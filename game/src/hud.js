@@ -91,9 +91,10 @@ export function syncHud(state) {
     return `<div class="log-entry ${cls}"><span class="log-sol">SOL ${e.sol} · ${e.clock}</span>${e.text}</div>`;
   }).join('') || '<div class="log-entry log-info">No discoveries yet — fly out and scan something.</div>';
 
-  // banner
+  // banner — never over the title or debrief screens: a banner bleeding
+  // through the debrief panel reads as a broken layout in a screenshot
   const banner = el('banner');
-  if (state.banner && state.banner.t < state.banner.dur) {
+  if (state.banner && state.banner.t < state.banner.dur && state.mode !== 'debrief' && state.mode !== 'title') {
     banner.className = 'banner show ' + state.banner.kind;
     el('banner-title').textContent = state.banner.text;
     el('banner-sub').textContent = state.banner.sub;

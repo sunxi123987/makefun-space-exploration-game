@@ -51,6 +51,7 @@ export function createState(seed) {
     log: [],
     banner: null,
     particles: [],
+    trail: [], // recent ship positions, for the thrust trail on screen
     scanRings: [],
     target: null,
     landing: null,
@@ -93,6 +94,7 @@ function endMission(state, reason) {
   state.endReason = reason;
   state.grade = gradeFor(state.data, state.discoveries, reason === 'quota');
   state.landing = null;
+  state.banner = null; // never let a banner show through the debrief panel
   if (reason === 'quota') {
     addLog(state, 'discovery', `QUOTA MET — ${state.discoveries} worlds surveyed. The chart is complete.`);
     sfx.playDiscovery();
@@ -174,12 +176,15 @@ export function update(state, input, dt) {
 
   const burn = stepShip(state.ship, input, dt, state.fuel);
   state.fuel = Math.max(0, state.fuel - burn);
+  // record the trail every step while flying: newest last, capped
+  state.trail.push({ x: state.ship.x, y: state.ship.y });
+  if (state.trail.length > 90) state.trail.shift();
   collideWorld(state.ship, state.chart.planets, WORLD_W, WORLD_H);
   sfx.setThrust(state.ship.thrusting);
 
   // thrust particles (seeded jitter, visual only)
   if (state.ship.thrusting) {
-    for (let i = 0; i < 2; i++) {
+    for (let i = 0; i < 3; i++) {
       const a = state.ship.angle + Math.PI + (state.fxRng.next() - 0.5) * 0.7;
       const sp = 60 + state.fxRng.next() * 90;
       state.particles.push({
@@ -187,7 +192,7 @@ export function update(state, input, dt) {
         y: state.ship.y - Math.sin(state.ship.angle) * 12,
         vx: Math.cos(a) * sp,
         vy: Math.sin(a) * sp,
-        life: 0.5 + state.fxRng.next() * 0.3,
+        life: 0.7 + state.fxRng.next() * 0.4,
       });
     }
   }
@@ -332,6 +337,14 @@ function demoRefuel(state) {
   }
 }
 
+// Frame a screenshot deliberately: put world point (cx, cy) at fraction
+// (fx, fy) of the viewport, so the ship and its target both sit in frame
+// instead of wherever the follow camera happened to drift.
+function frameShot(state, cx, cy, fx, fy) {
+  state.cam.x = Math.max(0, Math.min(WORLD_W - state.viewW, cx - state.viewW * fx));
+  state.cam.y = Math.max(0, Math.min(WORLD_H - state.viewH, cy - state.viewH * fy));
+}
+
 export function runShot(state, shot) {
   state.shot = shot;
   state.shotTicks = 0;
@@ -360,6 +373,8 @@ export function runShot(state, shot) {
     // a few ticks of thrust toward the scanned world: flame lit, banner and
     // scan pulse fresh, the world up-right of the ship and clear of the banner
     runSteps(state, 8, () => ({ x: 0.7, y: -0.7 }));
+    // frame the pair: ship left-of-centre, scanned world in clear space
+    frameShot(state, (state.ship.x + target.x) / 2, (state.ship.y + target.y) / 2, 0.42, 0.55);
     return;
   }
   if (shot === 'choice') {
@@ -382,6 +397,9 @@ export function runShot(state, shot) {
     }
     doScan(state, target);
     sfx.playScan();
+    // the encounter panel docks to the right side: keep the ship and the
+    // derelict world in the open left of the frame
+    frameShot(state, (state.ship.x + target.x) / 2, (state.ship.y + target.y) / 2, 0.36, 0.55);
     return;
   }
   if (shot === 'play') {
